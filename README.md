@@ -38,7 +38,7 @@ Replace all capitalized placeholders with project values. Copy the service URL d
 
 ## AI assistance and project tracking
 
-ChatGPT/Codex assisted with the Flask routes, invite flow, React interface, Docker Compose setup, integration check, and README. Claude assisted with sprint planning. Record manual run results and deployment issues in the project overview as they occur.
+ChatGPT assisted with the Flask routes, Docker Compose setup and README. Claude assisted with sprint planning. 
 
 - [Jira backlog](https://drsphillips81.atlassian.net/jira/software/c/projects/FP/boards/2/backlog)
 - [Confluence project overview](https://drsphillips81.atlassian.net/wiki/spaces/FRIDGE/pages/688131/Project+Overview)
