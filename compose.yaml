@@ -19,6 +19,11 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://fridge:localdev@db/fridge
       SECRET_KEY: local-development-only
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
     depends_on:
       db:
         condition: service_healthy

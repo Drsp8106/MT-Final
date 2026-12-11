@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose up --build --detach
-      - run: curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://localhost:8080/
+      - run: docker compose up --build --detach --wait --wait-timeout 90
+      - run: curl --fail http://localhost:8080/
       - run: docker compose exec -T app python -m unittest -v test_flow
       - if: failure()
         run: docker compose logs
