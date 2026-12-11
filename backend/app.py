@@ -34,6 +34,18 @@ class Item(db.Model):
     estimate = db.Column(db.Numeric(10, 2), nullable=False)
     actual = db.Column(db.Numeric(10, 2))
 
+class GroupBudget(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    group_id = db.Column(db.Integer, db.ForeignKey("household.id"), nullable=False, unique=True)
+    amount = db.Column(db.Numeric(10, 2), nullable=False)
+
+class PantryItem(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    group_id = db.Column(db.Integer, db.ForeignKey("household.id"), nullable=False)
+    name = db.Column(db.String(80), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    low_stock_at = db.Column(db.Integer, nullable=False, default=1)
+
 @app.cli.command("init-db")
 def init_db():
     db.create_all()
@@ -129,9 +141,18 @@ def state():
     member = current()
     house = db.session.get(Household, member.group_id) if member.group_id else None
     items = Item.query.filter_by(group_id=member.group_id).order_by(Item.id.desc()).all() if house else []
+    pantry = PantryItem.query.filter_by(group_id=member.group_id).order_by(PantryItem.name).all() if house else []
+    budget = GroupBudget.query.filter_by(group_id=member.group_id).first() if house else None
+    estimate_total = sum((i.estimate for i in items), Decimal("0.00"))
+    actual_total = sum((i.actual or Decimal("0.00") for i in items), Decimal("0.00"))
     return jsonify(username=member.name, group=dict(name=house.name, code=house.code) if house else None,
                    items=[dict(id=i.id, name=i.name, quantity=i.quantity, estimate=str(i.estimate),
-                               actual=str(i.actual) if i.actual is not None else None) for i in items])
+                               actual=str(i.actual) if i.actual is not None else None) for i in items],
+                   pantry=[dict(id=i.id, name=i.name, quantity=i.quantity, low_stock_at=i.low_stock_at,
+                                low=i.quantity <= i.low_stock_at) for i in pantry],
+                   budget=dict(limit=str(budget.amount), estimated=str(estimate_total), actual=str(actual_total),
+                               remaining=str(budget.amount - actual_total)) if budget else None,
+                   suggestions=[i.name for i in pantry if i.quantity <= i.low_stock_at])
 
 @app.post("/api/items")
 def add_item():
@@ -150,6 +171,43 @@ def purchase(item_id):
     if item.actual is not None:
         abort(409, "This item has already been purchased.")
     item.actual = money("actual")
+    db.session.commit()
+    return {}, 200
+
+@app.post("/api/budget")
+def set_budget():
+    gid = group_id()
+    budget = GroupBudget.query.filter_by(group_id=gid).first()
+    if budget is None:
+        budget = GroupBudget(group_id=gid, amount=money("amount"))
+        db.session.add(budget)
+    else:
+        budget.amount = money("amount")
+    db.session.commit()
+    return {}, 200
+
+@app.post("/api/pantry")
+def add_pantry_item():
+    gid = group_id()
+    quantity = request.json.get("quantity")
+    low_stock_at = request.json.get("low_stock_at", 1)
+    if type(quantity) is not int or not 0 <= quantity <= 999:
+        abort(400, "Choose a pantry quantity between 0 and 999.")
+    if type(low_stock_at) is not int or not 0 <= low_stock_at <= 999:
+        abort(400, "Choose a low-stock level between 0 and 999.")
+    db.session.add(PantryItem(group_id=gid, name=field("name", 80), quantity=quantity,
+                              low_stock_at=low_stock_at))
+    db.session.commit()
+    return {}, 201
+
+@app.post("/api/pantry/<int:item_id>/update")
+def update_pantry_item(item_id):
+    gid = group_id()
+    quantity = request.json.get("quantity")
+    if type(quantity) is not int or not 0 <= quantity <= 999:
+        abort(400, "Choose a pantry quantity between 0 and 999.")
+    item = PantryItem.query.filter_by(id=item_id, group_id=gid).first_or_404()
+    item.quantity = quantity
     db.session.commit()
     return {}, 200
 
