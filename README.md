@@ -45,6 +45,8 @@ To run the test in a local Compose environment after starting the app:
 docker compose exec -T app python -m unittest -v test_flow
 ```
 
+The final GitHub Actions run on `main` passed for commit `fafaedd`. The corresponding Cloud Build deployment also succeeded. The live homepage and its bundled JavaScript and stylesheet returned HTTP 200 after deployment.
+
 ## Project tracking
 
 - [Jira project board](https://drsphillips81.atlassian.net/jira/software/c/projects/FP/boards/2/backlog)
@@ -52,4 +54,4 @@ docker compose exec -T app python -m unittest -v test_flow
 
 ## Sprint review notes
 
-Sprint 2 added automated checks for the shared grocery workflow and confirmed container builds on GitHub Actions. Sprint 3 added budget comparison, pantry inventory, and low-stock suggestions. The Cloud Run service URL is live. See the Actions tab for the latest build and test status.
+Sprint 2 added automated checks for the shared grocery workflow and confirmed container builds on GitHub Actions. Sprint 3 added budget comparison, pantry inventory, and low-stock suggestions. The final source commit is `fafaedd3ce7e7966b1ca2c2e69755723f348fab2`; Cloud Build deployed it to the live Cloud Run service. See [sprint review notes](docs/sprint-review.md) for the review and retrospective.
