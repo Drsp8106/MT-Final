@@ -16,16 +16,17 @@
 
 **Completed:** Added a group budget with estimated, actual, and remaining totals. Added pantry inventory with quantity updates, low-stock thresholds, and a suggestion list for items that need restocking. The database stores these records by group.
 
-**Review:** Users can now compare grocery trip costs with a budget and see low pantry items before shopping. The suggested list uses a clear low-stock rule, so users can understand why an item appears.
+**Review:** Users can now compare grocery trip costs with a budget and see low pantry items before shopping. The suggested list uses a clear low-stock rule, so users can understand why an item appears. The Sprint 3 changes were merged into `main` at `fafaedd3ce7e7966b1ca2c2e69755723f348fab2`.
 
-**Retrospective:** The next improvement is to collect a user acceptance pass on desktop and phone layouts and verify the latest production revision after the feature branch is merged.
+**Retrospective:** The final Cloud Build run for `fafaedd` succeeded and deployed the production revision. A live smoke check confirmed the homepage, JavaScript bundle, and stylesheet return HTTP 200. A future improvement is to require successful GitHub Actions checks before the separate Cloud Build deployment trigger runs.
 
 ## AI development notes
 
 ChatGPT/Codex assisted with the Flask endpoints, React forms, Docker configuration, CI test design, debugging, and README updates. Claude assisted with initial sprint planning. Suggestions were reviewed against the existing application and assignment scope. The PostgreSQL-backed integration workflow checks the primary group grocery flow and the added budget and pantry behavior.
 
-## Remaining manual evidence
+## Final project evidence
 
-- Record final story status and time spent in Jira.
-- Add this sprint review and retrospective to the Confluence Project Overview or a linked sprint page.
-- Capture the latest green GitHub Actions run and confirm the Cloud Run URL after merging.
+- GitHub Actions passed on `main` at commit `fafaedd`.
+- Cloud Build successfully deployed the same commit from `main`.
+- The live application URL is listed in the repository README.
+- Confluence Project Overview now includes the final sprint plan, review, retrospective, AI development notes, and project links.
